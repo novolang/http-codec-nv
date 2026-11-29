@@ -145,13 +145,6 @@ pub fn headers(fields: [H1Header]) -> H1Headers
 pub fn no_headers() -> H1Headers
     H1Headers { fields: [] }
 
-// The byte with ASCII upper case folded to lower case.
-fn fold_byte(b: Int) -> Int
-    if b >= 'A' and b <= 'Z'
-        b + 32
-    else
-        b
-
 // name_eq compares two field names the way RFC 9110 section 5.1 says
 // to: ASCII case-insensitively, and only ASCII.
 //
@@ -169,7 +162,7 @@ pub fn name_eq(a: Str, b: Str) -> Bool
     if n != str.len(b)
         return false
     for i in 0..n
-        if fold_byte(str.byte_at_or(a, i, 0)) != fold_byte(str.byte_at_or(b, i, 0))
+        if ascii.lower(str.byte_at_or(a, i, 0)) != ascii.lower(str.byte_at_or(b, i, 0))
             return false
     true
 
@@ -316,7 +309,7 @@ pub fn field_count(h: H1Headers) -> Int
 // Whether a byte is a `tchar` (RFC 9110 section 5.6.2): a letter, a
 // digit, or one of the fifteen marks ``!#$%&'*+-.^_`|~``.
 fn is_tchar(b: Int) -> Bool
-    if b >= 'a' and b <= 'z' or b >= 'A' and b <= 'Z' or b >= '0' and b <= '9'
+    if ascii.is_alnum(b)
         return true
     b == '!' or b == '#' or b == '$' or b == '%' or b == '&' or b == '\'' or b == '*' or b == '+' or b == '-' or b == '.' or b == '^' or b == '_' or b == '`' or b == '|' or b == '~'
 
@@ -465,11 +458,11 @@ fn target_bytes_ok(t: Str) -> Bool
 fn scheme_len(t: Str) -> Int
     let n = str.len(t)
     let b0 = str.byte_at_or(t, 0, 0)
-    if not (b0 >= 'a' and b0 <= 'z' or b0 >= 'A' and b0 <= 'Z')
+    if not ascii.is_alpha(b0)
         return 0
     for i in 1..n
         let b = str.byte_at_or(t, i, 0)
-        if not (b >= 'a' and b <= 'z' or b >= 'A' and b <= 'Z' or b >= '0' and b <= '9' or b == '+' or b == '-' or b == '.')
+        if not (ascii.is_alnum(b) or b == '+' or b == '-' or b == '.')
             return i
     n
 

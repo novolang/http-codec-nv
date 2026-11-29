@@ -502,7 +502,7 @@ fn ows_end(buf: [u8], lo: Int, hi: Int) -> Int
 // or `hi`.
 fn hex_end(buf: [u8], hi: Int) -> Int
     for i in 0..hi
-        if hex_value(buf[i] as Int) < 0
+        if ascii.hex_value(buf[i] as Int) < 0
             return i
     hi
 
@@ -771,16 +771,6 @@ fn until_close(r: H1Reader) -> Result<H1Advance, h1err.H1DecodeError>
         return emit(at_phase(r, PHASE_IDLE, 0), MessageDone)
     wait(r)
 
-// The value of a hexadecimal digit, or -1.
-fn hex_value(b: Int) -> Int
-    if b >= '0' and b <= '9'
-        return b - '0'
-    if b >= 'a' and b <= 'f'
-        return b - 'a' + 10
-    if b >= 'A' and b <= 'F'
-        return b - 'A' + 10
-    -1
-
 // A chunk-size line: hexadecimal digits, optional whitespace, and an
 // optional chunk extension, which is skipped (RFC 9112 section 7.1.1).
 fn chunk_size(r: H1Reader) -> Result<H1Advance, h1err.H1DecodeError>
@@ -798,7 +788,7 @@ fn chunk_size(r: H1Reader) -> Result<H1Advance, h1err.H1DecodeError>
         return Err(BadChunkSize(r.consumed))
     var size = 0
     for d in 0..digits
-        size = size * 16 + hex_value(buf[d] as Int)
+        size = size * 16 + ascii.hex_value(buf[d] as Int)
         if size > r.limits.max_chunk
             return Err(ChunkTooLarge(r.consumed, r.limits.max_chunk))
     let i = ows_end(buf, digits, hi)

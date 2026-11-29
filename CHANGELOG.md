@@ -4,6 +4,13 @@ Every published version, newest first. This file is on the publish
 allow-list, so it travels with the package: it is the only thing a
 consumer deciding whether to upgrade can read.
 
+## 0.1.2 — 2026-11-29
+
+### Changed
+
+- h1read and h1msg call `ascii.hex_value`, `ascii.lower`, `ascii.is_alnum` and `ascii.is_alpha` where they held a private `hex_value` and `fold_byte` and tested letters and digits in line.  No signature and no answer changes.
+- The toolchain floor is 0.26.3, the release that has these calls.
+
 ## 0.1.1 — 2026-11-03
 
 This release requires novo 0.23.0 or later.
